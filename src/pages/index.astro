@@ -1,0 +1,221 @@
+---
+import Base from '../layouts/Base.astro';
+import { trip, days, food, booked, todo, packing, phrases } from '../data/trip';
+
+const fmt = (iso: string, opts: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat('en-GB', { ...opts, timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`));
+
+const cityName = { travel: 'Travel', hangzhou: 'Hangzhou', shanghai: 'Shanghai' } as const;
+---
+<Base title="Shanghai & Hangzhou, December 2026" description={trip.lede}>
+  <header class="hero">
+    <div class="hero-mark" aria-hidden="true">
+      <span class="mark-sh">上海</span>
+      <span class="mark-hz">杭州</span>
+    </div>
+    <div class="hero-text">
+      <h1>{trip.title}</h1>
+      <p class="dates">6–12 December 2026</p>
+      <p class="lede">{trip.lede}</p>
+      <p class="countdown" id="countdown" data-start={trip.start} data-end={trip.end}></p>
+      <ol class="route" aria-label="Route">
+        {trip.route.map((stop) => <li>{stop}</li>)}
+      </ol>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="Sections">
+    <a href="#days">Days</a>
+    <a href="#food">Food</a>
+    <a href="#prep">Before we go</a>
+    <a href="#packing">Packing</a>
+    <a href="#phrases">Phrases</a>
+    <a href="#" id="jump-today" hidden>Today</a>
+  </nav>
+
+  <main>
+    <section id="days" class="days" aria-labelledby="days-h">
+      <h2 id="days-h" class="section-h">Day by day</h2>
+      <p class="hint">Tap any Chinese name to show it large to a taxi driver or staff.</p>
+      {days.map((day, i) => (
+        <article class={`day city-${day.city}`} id={`day-${day.date}`} data-date={day.date}>
+          <div class="day-date">
+            <span class="day-num">{fmt(day.date, { day: 'numeric' })}</span>
+            <span class="day-wd">{fmt(day.date, { weekday: 'long' })}</span>
+            <span class="day-n">Day {i + 1} of {days.length}</span>
+          </div>
+          <div class="day-body">
+            <p class="day-city">{cityName[day.city]}</p>
+            <h3>{day.title}</h3>
+            <p class="day-summary">{day.summary}</p>
+            {day.stay && <p class="day-stay"><span>Sleep:</span> {day.stay}</p>}
+            <ol class="stops">
+              {day.stops.map((s) => (
+                <li class:list={['stop', { 'is-booked': s.booked }]}>
+                  <span class="stop-time">{s.time}</span>
+                  <div class="stop-main">
+                    <p class="stop-title">
+                      {s.title}
+                      {s.booked && <span class="badge">Booked</span>}
+                    </p>
+                    {s.zh && (
+                      <button type="button" class="zh" data-zh={s.zh} data-label={s.title}>{s.zh}</button>
+                    )}
+                    {s.note && <p class="stop-note">{s.note}</p>}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </article>
+      ))}
+    </section>
+
+    <section id="food" class="food" aria-labelledby="food-h">
+      <h2 id="food-h" class="section-h">What to eat</h2>
+      <div class="food-cols">
+        <div class="food-col city-shanghai">
+          <h3>Shanghai</h3>
+          <ul>
+            {food.shanghai.map((f) => (
+              <li>
+                <button type="button" class="zh zh-food" data-zh={f.zh} data-label={f.name}>{f.zh}</button>
+                <p><strong>{f.name}.</strong> {f.note}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="food-col city-hangzhou">
+          <h3>Hangzhou</h3>
+          <ul>
+            {food.hangzhou.map((f) => (
+              <li>
+                <button type="button" class="zh zh-food" data-zh={f.zh} data-label={f.name}>{f.zh}</button>
+                <p><strong>{f.name}.</strong> {f.note}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <p class="hint">{food.tip}</p>
+    </section>
+
+    <section id="prep" class="prep" aria-labelledby="prep-h">
+      <h2 id="prep-h" class="section-h">Before we go</h2>
+      <div class="prep-cols">
+        <div>
+          <h3>Already booked</h3>
+          <ul class="booked-list">
+            {booked.map((b) => <li>{b}</li>)}
+          </ul>
+        </div>
+        <div>
+          <h3>Still to do <span class="progress" id="todo-progress"></span></h3>
+          <ul class="todo">
+            {todo.map((t) => (
+              <li>
+                <label>
+                  <input type="checkbox" data-todo={t.id} />
+                  <span>{t.text}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+          <p class="hint">Ticks are saved in this browser only, so each of us keeps our own list.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="packing" class="packing" aria-labelledby="packing-h">
+      <h2 id="packing-h" class="section-h">Packing for December</h2>
+      <p class="weather">{packing.weather}</p>
+      <ul class="pack-list">
+        {packing.items.map((p) => <li>{p}</li>)}
+      </ul>
+    </section>
+
+    <section id="phrases" class="phrases" aria-labelledby="phrases-h">
+      <h2 id="phrases-h" class="section-h">Useful phrases</h2>
+      <ul class="phrase-list">
+        {phrases.map((p) => (
+          <li>
+            <button type="button" class="zh zh-phrase" data-zh={p.zh} data-label={p.en}>{p.zh}</button>
+            <span class="pinyin" lang="zh-Latn">{p.pinyin}</span>
+            <span class="en">{p.en}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Made for the two of us. Times are local China time (one hour ahead of Bangkok).</p>
+  </footer>
+
+  <dialog id="show" class="show" aria-labelledby="show-zh">
+    <form method="dialog">
+      <p class="show-zh" id="show-zh" lang="zh-CN"></p>
+      <p class="show-label"></p>
+      <button class="show-close" value="close">Close</button>
+    </form>
+  </dialog>
+
+  <script>
+    // Countdown and "today" marker, computed in China time (UTC+8).
+    const DAY = 86_400_000;
+    const chinaToday = () => {
+      const now = new Date(Date.now() + 8 * 3_600_000);
+      return Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+    };
+    const el = document.getElementById('countdown');
+    if (el) {
+      const start = Date.parse(`${el.dataset.start}T00:00:00Z`);
+      const end = Date.parse(`${el.dataset.end}T00:00:00Z`);
+      const today = chinaToday();
+      const diff = Math.round((start - today) / DAY);
+      if (diff > 1) el.textContent = `${diff} days to go`;
+      else if (diff === 1) el.textContent = 'We leave tomorrow';
+      else if (today <= end) el.textContent = `Day ${Math.round((today - start) / DAY) + 1} of the trip`;
+      else el.textContent = 'We went. 🥟';
+    }
+    const iso = new Date(chinaToday()).toISOString().slice(0, 10);
+    const todayCard = document.querySelector<HTMLElement>(`[data-date="${iso}"]`);
+    if (todayCard) {
+      todayCard.classList.add('is-today');
+      const jump = document.getElementById('jump-today') as HTMLAnchorElement | null;
+      if (jump) { jump.hidden = false; jump.href = `#${todayCard.id}`; }
+    }
+
+    // Checklist saved per browser.
+    const KEY = 'sh2026-todo';
+    let done: Record<string, boolean> = {};
+    try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { done = {}; }
+    const boxes = [...document.querySelectorAll<HTMLInputElement>('[data-todo]')];
+    const progress = document.getElementById('todo-progress');
+    const update = () => {
+      const n = boxes.filter((b) => b.checked).length;
+      if (progress) progress.textContent = `${n} of ${boxes.length}`;
+    };
+    boxes.forEach((b) => {
+      b.checked = !!done[b.dataset.todo!];
+      b.addEventListener('change', () => {
+        done[b.dataset.todo!] = b.checked;
+        try { localStorage.setItem(KEY, JSON.stringify(done)); } catch { /* private mode */ }
+        update();
+      });
+    });
+    update();
+
+    // Show Chinese text large.
+    const dlg = document.getElementById('show') as HTMLDialogElement | null;
+    document.querySelectorAll<HTMLButtonElement>('button.zh').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!dlg) return;
+        dlg.querySelector('.show-zh')!.textContent = btn.dataset.zh ?? '';
+        dlg.querySelector('.show-label')!.textContent = btn.dataset.label ?? '';
+        dlg.showModal();
+      });
+    });
+    dlg?.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  </script>
+</Base>

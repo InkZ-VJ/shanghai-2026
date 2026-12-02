@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+.env*
+
+# Booking vouchers, tickets and passports never go in this public repo
+*.pdf
+*.zip
+bookings/
