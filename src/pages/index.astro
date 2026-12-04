@@ -1,6 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
 import { trip, days, food, booked, todo, packing, phrases } from '../data/trip';
+import DayMap from '../components/DayMap.astro';
+import { buildRoute, amapLink } from '../lib/route';
+
+const routes = days.map((d) => buildRoute(d.stops));
 
 const fmt = (iso: string, opts: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat('en-GB', { ...opts, timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`));
@@ -49,12 +53,14 @@ const cityName = { travel: 'Travel', hangzhou: 'Hangzhou', shanghai: 'Shanghai' 
             <h3>{day.title}</h3>
             <p class="day-summary">{day.summary}</p>
             {day.stay && <p class="day-stay"><span>Sleep:</span> {day.stay}</p>}
+            <DayMap panels={routes[i].panels} dayId={day.date} />
             <ol class="stops">
-              {day.stops.map((s) => (
+              {day.stops.map((s, si) => (
                 <li class:list={['stop', { 'is-booked': s.booked }]}>
                   <span class="stop-time">{s.time}</span>
                   <div class="stop-main">
                     <p class="stop-title">
+                      {routes[i].stopNode.has(si) && <span class="stop-pin" aria-label={`Map point ${routes[i].stopNode.get(si)}`}>{routes[i].stopNode.get(si)}</span>}
                       {s.title}
                       {s.booked && <span class="badge">Booked</span>}
                     </p>
@@ -62,6 +68,7 @@ const cityName = { travel: 'Travel', hangzhou: 'Hangzhou', shanghai: 'Shanghai' 
                       <button type="button" class="zh" data-zh={s.zh} data-label={s.title}>{s.zh}</button>
                     )}
                     {s.note && <p class="stop-note">{s.note}</p>}
+                    {s.at && <a class="amap" href={amapLink(s.at)} target="_blank" rel="noopener">Open in Amap</a>}
                   </div>
                 </li>
               ))}

@@ -229,3 +229,26 @@ section { padding-top: clamp(2.5rem, 6vw, 4.5rem); }
   .mark-sh { color: var(--dusk); }
   .day-date { position: static; }
 }
+
+/* ---------- Day route sketch ---------- */
+.daymap { margin-top: 1.25rem; max-width: 34rem; }
+.daymap-panel { margin: 0 0 0.75rem; background: var(--paper); border-radius: 10px; padding: 0.6rem 0.85rem 0.75rem; box-shadow: inset 0 0 0 1px var(--line); }
+.daymap-panel figcaption { font-size: var(--step--1); font-weight: 700; color: var(--city); }
+.daymap-panel svg { display: block; width: 100%; height: auto; margin: 0.25rem 0 0.5rem; }
+.daymap-line { stroke: var(--city); stroke-width: 2; stroke-dasharray: 5 4; opacity: 0.8; }
+.daymap-arrow { fill: var(--city); }
+.daymap-node circle { fill: var(--city); stroke: var(--paper); stroke-width: 2; }
+.daymap-node.is-home circle { fill: var(--paper); stroke: var(--city); stroke-width: 3; }
+.daymap-node text { fill: #fff; font: 700 13px var(--sans); }
+.daymap-node.is-home text { fill: var(--city); }
+.daymap-key { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: 0.3rem 1rem; font-size: var(--step--1); }
+.daymap-key li { display: flex; align-items: baseline; }
+.daymap-key .stop-pin { flex: none; }
+.daymap-key li.is-home .stop-pin { background: var(--paper); color: var(--city); box-shadow: inset 0 0 0 2px var(--city); }
+.daymap-note { font-size: 0.8rem; color: var(--ink-soft); }
+
+.stop-pin {
+  display: inline-grid; place-items: center; width: 1.35rem; height: 1.35rem; margin-right: 0.45rem;
+  border-radius: 50%; background: var(--city); color: #fff; font-size: 0.75rem; font-weight: 700; vertical-align: 0.1em;
+}
+.amap { display: inline-block; margin-top: 0.35rem; font-size: var(--step--1); font-weight: 600; color: var(--city); text-underline-offset: 3px; }

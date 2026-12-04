@@ -1,0 +1,78 @@
+---
+import type { RoutePanel } from '../lib/route';
+
+interface Props { panels: RoutePanel[]; dayId: string }
+const { panels, dayId } = Astro.props;
+
+const cityName: Record<string, string> = { 上海: 'Shanghai', 杭州: 'Hangzhou' };
+const W = 460;
+const PAD = 26;
+const MAX_H = 260;
+const MIN_H = 120;
+const R = 12;
+
+const layout = (panel: RoutePanel) => {
+  const lat0 = panel.nodes.reduce((a, n) => a + n.lat, 0) / panel.nodes.length;
+  const k = Math.cos((lat0 * Math.PI) / 180);
+  const xs = panel.nodes.map((n) => n.lng * k);
+  const ys = panel.nodes.map((n) => -n.lat);
+  const [minX, maxX, minY, maxY] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const spanX = Math.max(maxX - minX, 1e-6);
+  const spanY = Math.max(maxY - minY, 1e-6);
+  const single = panel.nodes.length === 1;
+  const scale = Math.min((W - 2 * PAD) / spanX, (MAX_H - 2 * PAD) / spanY);
+  const H = single ? MIN_H : Math.max(MIN_H, spanY * scale + 2 * PAD);
+  const offX = (W - spanX * scale) / 2;
+  const offY = (H - spanY * scale) / 2;
+  const pos = new Map<number, { x: number; y: number }>();
+  panel.nodes.forEach((n, i) => {
+    pos.set(n.n, single ? { x: W / 2, y: H / 2 } : { x: offX + (xs[i] - minX) * scale, y: offY + (ys[i] - minY) * scale });
+  });
+  const segs: { x1: number; y1: number; x2: number; y2: number }[] = [];
+  for (let i = 1; i < panel.path.length; i++) {
+    const a = pos.get(panel.path[i - 1])!;
+    const b = pos.get(panel.path[i])!;
+    const d = Math.hypot(b.x - a.x, b.y - a.y);
+    if (d < 2 * R + 6) continue;
+    const ux = (b.x - a.x) / d;
+    const uy = (b.y - a.y) / d;
+    segs.push({ x1: a.x + ux * (R + 2), y1: a.y + uy * (R + 2), x2: b.x - ux * (R + 4), y2: b.y - uy * (R + 4) });
+  }
+  return { H, pos, segs };
+};
+---
+<div class="daymap">
+  {panels.map((panel, pi) => {
+    const { H, pos, segs } = layout(panel);
+    const arrowId = `arrow-${dayId}-${pi}`;
+    const order = panel.path.map((n) => panel.nodes.find((x) => x.n === n)!.names.join(' and ')).join(', then ');
+    return (
+      <figure class="daymap-panel">
+        <figcaption>{cityName[panel.city] ?? panel.city}{pi > 0 ? ' (after the train)' : ''}</figcaption>
+        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Route in ${cityName[panel.city]}: ${order}`}>
+          <defs>
+            <marker id={arrowId} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" class="daymap-arrow" />
+            </marker>
+          </defs>
+          {segs.map((s) => <line x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} class="daymap-line" marker-end={`url(#${arrowId})`} />)}
+          {panel.nodes.map((n) => {
+            const p = pos.get(n.n)!;
+            return (
+              <g class:list={['daymap-node', { 'is-home': n.home }]}>
+                <circle cx={p.x} cy={p.y} r={R} />
+                <text x={p.x} y={p.y + 4.5} text-anchor="middle">{n.n}</text>
+              </g>
+            );
+          })}
+        </svg>
+        <ol class="daymap-key">
+          {[...panel.nodes].sort((a, b) => a.n - b.n).map((n) => (
+            <li class:list={{ 'is-home': n.home }}><span class="stop-pin">{n.n}</span>{n.names.join(', ')}</li>
+          ))}
+        </ol>
+      </figure>
+    );
+  })}
+  <p class="daymap-note">Straight lines between stops, not the real roads. Use “Open in Amap” on a stop for directions.</p>
+</div>
