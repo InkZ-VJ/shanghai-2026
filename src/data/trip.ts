@@ -132,9 +132,9 @@ export const days: Day[] = [
     stops: [
       { time: '08:30', title: 'Check out, leave bags at the front desk', zh: '可以寄存行李吗？' },
       { time: '09:00', title: 'Breakfast at Xiaotao Garden', zh: '小桃园', note: 'Fuxing Middle Road. Youtiao, salty soy milk and egg pancake, about ¥20. Open 05:00–01:30. DiDi about 25 minutes.' },
-      { time: '10:30', title: 'Free time', zh: '安福路', note: 'Anything we skipped: Wukang Road, 1000 Trees by day, or cafés on Anfu Road.' },
-      { time: '15:00', title: 'Back to Pudong, Shanghai Tower if we feel like it', zh: '上海中心大厦', note: 'Sunset view from floor 118 (about 16:50).' },
-      { time: '17:30', title: 'Collect bags' },
+      { time: '10:30', title: 'Free time until about 14:00', zh: '安福路', note: 'Anything we skipped: Wukang Road, 1000 Trees by day, or cafés on Anfu Road.' },
+      { time: '14:30', title: 'Shanghai Grand Opera House photos', zh: '上海大歌剧院', note: 'The new “Chinese fan” opera house by the river in Expo Cultural Park, opened October 2026. Photos outside are free: shoot the fan from below and walk all the way round. Going up the spiral stairs to the roof terrace needs a timed, real-name ticket (about ¥50 when it first opened); check Trip.com first, it may only be sold through the official WeChat account. DiDi, or Line 7 to Houtan, exit 4, about 860 m walk.' },
+      { time: '17:30', title: 'Collect bags', note: 'About 15 minutes by DiDi from the opera house.' },
       { time: '18:00', title: 'Go to Pudong Airport', zh: '浦东国际机场 T1', note: 'DiDi is about 45 minutes. Or Line 6 to Century Avenue, Line 2 to Longyang Road, then the Maglev (8 minutes). Aim to arrive by 19:20.' },
       { time: '22:20', title: 'Flight FM841 home', note: 'Lands in Bangkok at 01:55 on Saturday 12 December.', booked: true },
     ],
